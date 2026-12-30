@@ -1,0 +1,6 @@
+{
+  "name": "Unbiased Bob: Super LLM",
+  "description": "A cozy dark-mode idle and alchemy puzzle lab where you combine LLM concepts, balance VRAM and rack synergies, beat Cloud on Bob-Bench, and handle lighthearted stream crises live with Unbiased Bob.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-studio-bg: #080914;
+  --color-studio-panel: #0e1120;
+  --color-studio-card: #141828;
+  --color-studio-elevated: #1c2135;
+  --color-studio-border: #28304a;
+  --color-bob-cyan: #22d3ee;
+  --color-bob-yellow: #facc15;
+  --color-bob-amber: #f59e0b;
+  --color-bob-violet: #a855f7;
+  --color-bob-emerald: #34d399;
+  --color-bob-coral: #f87171;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #080914;
+    color: #f8fafc;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Subtle optical compensation for dark surfaces */
+  body {
+    letter-spacing: 0.008em;
+  }
+
+  /* Crisp thin scrollbar fitting the midnight studio aesthetic */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b0d1a;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #28304a;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3b466b;
+  }
+}
+
+/* Subtle CRT scanline sheen echoing Bob's portrait style */
+.crt-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Snappy compositor-only micro-animations */
+@keyframes popIn {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes shakeX {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes floatBurst {
+  0% {
+    transform: translateY(0) scale(0.9);
+    opacity: 0;
+  }
+  18% {
+    transform: translateY(-8px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-42px) scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes slideFade {
+  0% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes moodBounce {
+  0%, 100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.03) translateY(-2px);
+  }
+}
+
+@keyframes moodTilt {
+  0%, 100% {
+    transform: rotate(-1deg) translateX(0);
+  }
+  50% {
+    transform: rotate(1deg) translateX(1px);
+  }
+}
+
+.anim-pop {
+  animation: popIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-shake {
+  animation: shakeX 260ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.anim-float-burst {
+  animation: floatBurst 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-slide-fade {
+  animation: slideFade 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-mood-hyped {
+  animation: moodBounce 420ms ease-in-out 2;
+}
+
+.anim-mood-panic {
+  animation: moodTilt 240ms ease-in-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-pop,
+  .anim-shake,
+  .anim-float-burst,
+  .anim-slide-fade,
+  .anim-mood-hyped,
+  .anim-mood-panic {
+    animation: none !important;
+    transition: none !important;
+  }
+}
