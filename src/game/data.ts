@@ -1,12 +1,19 @@
-import { ElementDef, ElementId, RecipeDef, SynergyRule, VramTier } from './types';
+import { BobMood, ElementDef, ElementId, RecipeDef, SynergyRule, VramTier } from './types';
 
 export const CLOUD_BASELINE = 51;
 export const OPEN_WEIGHTS_BASELINE = 47;
 export const TOTAL_RECIPES = 13;
 
-export const BOB_PORTRAIT_URL = '/assets/aistudio/image_83faa684.png';
-export const BOB_GPU_LOGO_URL =
-  '/assets/aistudio/Screenshot_From_2026-12-29_19-07-28_88fbe88e.png';
+const BASE = import.meta.env.BASE_URL;
+
+export const BOB_PORTRAIT_URL = `${BASE}assets/aistudio/image_83faa684.png`;
+export const BOB_GPU_LOGO_URL = `${BASE}assets/pixel/bob_gpu_logo.png`;
+
+export const BOB_PIXEL_PORTRAITS: Record<BobMood, string> = {
+  chill: `${BASE}assets/pixel/bob_chill.png`,
+  hyped: `${BASE}assets/pixel/bob_hyped.png`,
+  panicking: `${BASE}assets/pixel/bob_panic.png`,
+};
 
 export const ELEMENTS: Record<ElementId, ElementDef> = {
   // Tier 0 — Base starter tiles (5)

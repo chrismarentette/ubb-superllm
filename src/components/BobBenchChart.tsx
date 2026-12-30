@@ -9,7 +9,7 @@ interface BobBenchChartProps {
 }
 
 const GRADE_STYLE: Record<TierGrade, string> = {
-  'S+': 'text-[#A855F7]',
+  'S+': 'text-[#D8B4FE]',
   S: 'text-[#FACC15]',
   A: 'text-[#22D3EE]',
   B: 'text-[#34D399]',
@@ -18,17 +18,17 @@ const GRADE_STYLE: Record<TierGrade, string> = {
   F: 'text-[#F87171]',
 };
 
-export const BobBenchChart: React.FC<BobBenchChartProps> = ({
+export const BobBenchChart: React.FC<BobBenchChartProps> = React.memo(({
   history,
   projectedScore,
   projectedGrade,
 }) => {
   const width = 300;
-  const height = 112;
-  const padL = 26;
-  const padR = 12;
-  const padT = 12;
-  const padB = 20;
+  const height = 96;
+  const padL = 24;
+  const padR = 10;
+  const padT = 10;
+  const padB = 18;
   const minY = 0;
   const maxY = 72;
 
@@ -38,49 +38,78 @@ export const BobBenchChart: React.FC<BobBenchChartProps> = ({
   const count = Math.max(points.length, 2);
 
   const getX = (idx: number) =>
-    points.length <= 1 ? padL + plotW * 0.5 : padL + (idx / (count - 1)) * plotW;
+    Math.round(points.length <= 1 ? padL + plotW * 0.5 : padL + (idx / (count - 1)) * plotW);
   const getY = (val: number) =>
-    padT + plotH - ((Math.max(minY, Math.min(maxY, val)) - minY) / (maxY - minY)) * plotH;
+    Math.round(padT + plotH - ((Math.max(minY, Math.min(maxY, val)) - minY) / (maxY - minY)) * plotH);
 
-  const pathD = points
-    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${getX(i).toFixed(1)} ${getY(p.score).toFixed(1)}`)
-    .join(' ');
+  // Crisp stepped oscilloscope polyline
+  const pathParts: string[] = [];
+  points.forEach((p, i) => {
+    const x = getX(i);
+    const y = getY(p.score);
+    if (i === 0) {
+      pathParts.push(`M ${x} ${y}`);
+    } else {
+      const prevX = getX(i - 1);
+      const midX = Math.round((prevX + x) / 2);
+      const prevY = getY(points[i - 1].score);
+      pathParts.push(`L ${midX} ${prevY} L ${midX} ${y} L ${x} ${y}`);
+    }
+  });
+  const pathD = pathParts.join(' ');
 
   const latest = points[points.length - 1];
   const ticks = [10, 30, 50, 70];
 
   return (
-    <div className="bg-[#0B0D1A] border border-[#232A42] rounded-lg p-3">
-      <div className="flex items-baseline justify-between gap-2 mb-1.5">
-        <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-          Bob-Bench · Live
+    <div className="bg-[#060914] border border-[#2A3352] p-2.5">
+      <div className="flex items-center justify-between gap-2 mb-1">
+        <span className="font-pixel text-[10px] text-slate-300 tracking-wide">
+          BOB-BENCH // LIVE
         </span>
-        <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums">
-          <span className="text-slate-400">Current Est:</span>
-          <span className="text-[#22D3EE] font-semibold">{projectedScore}</span>
-          <span className="text-slate-600">·</span>
-          <span className={`font-bold ${GRADE_STYLE[projectedGrade]}`}>{projectedGrade}</span>
+        <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums">
+          <span className="text-slate-500">EST</span>
+          <span className="text-[#22D3EE] font-bold">{projectedScore}</span>
+          <span className={`font-bold ${GRADE_STYLE[projectedGrade]}`}>
+            [{projectedGrade}]
+          </span>
         </div>
       </div>
 
-      {/* Inline legend echoing Bob's real stream graph */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] font-mono tabular-nums mb-1">
-        <span className="text-[#FACC15]">Cloud {CLOUD_BASELINE}</span>
-        <span className="text-[#F59E0B]">Open {OPEN_WEIGHTS_BASELINE}</span>
-        <span className="text-[#22D3EE]">
-          Local {latest ? latest.score : 0}
+      {/* Inline pixel square legend */}
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-mono tabular-nums mb-1">
+        <span className="inline-flex items-center gap-1 text-[#FACC15]">
+          <span className="w-2 h-2 bg-[#FACC15] inline-block" aria-hidden="true" />
+          CLOUD {CLOUD_BASELINE}
+        </span>
+        <span className="inline-flex items-center gap-1 text-[#F59E0B]">
+          <span className="w-2 h-2 bg-[#F59E0B] inline-block" aria-hidden="true" />
+          OPEN {OPEN_WEIGHTS_BASELINE}
+        </span>
+        <span className="inline-flex items-center gap-1 text-[#22D3EE]">
+          <span className="w-2 h-2 bg-[#22D3EE] inline-block" aria-hidden="true" />
+          LOCAL {latest ? latest.score : 0}
         </span>
       </div>
 
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[108px] overflow-visible" role="img" aria-label="Bob-Bench score chart comparing local rig to Cloud and Open Weights baselines">
-        {/* Horizontal gridlines */}
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        shapeRendering="crispEdges"
+        className="w-full h-[94px] overflow-visible"
+        role="img"
+        aria-label="Bob-Bench score chart comparing local rig to Cloud and Open Weights baselines"
+      >
+        {/* Subtle CRT plot area backdrop */}
+        <rect x={padL} y={padT} width={plotW} height={plotH} fill="#080C1A" stroke="#1E2744" strokeWidth="1" />
+
+        {/* Horizontal pixel gridlines */}
         {ticks.map((t) => {
           const y = getY(t);
           return (
             <g key={t}>
-              <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#1F253A" strokeWidth="1" />
+              <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#1B2340" strokeWidth="1" />
               <text
-                x={padL - 5}
+                x={padL - 4}
                 y={y + 3}
                 textAnchor="end"
                 className="fill-slate-500 text-[9px] font-mono"
@@ -91,7 +120,7 @@ export const BobBenchChart: React.FC<BobBenchChartProps> = ({
           );
         })}
 
-        {/* Cloud Baseline (Yellow) */}
+        {/* Cloud Baseline (Yellow dashed) */}
         <line
           x1={padL}
           y1={getY(CLOUD_BASELINE)}
@@ -100,22 +129,21 @@ export const BobBenchChart: React.FC<BobBenchChartProps> = ({
           stroke="#FACC15"
           strokeWidth="1.5"
           strokeDasharray="4 3"
-          opacity="0.9"
         />
 
-        {/* Open Weights Baseline (Amber) */}
+        {/* Open Weights Baseline (Amber dashed) */}
         <line
           x1={padL}
           y1={getY(OPEN_WEIGHTS_BASELINE)}
           x2={width - padR}
           y2={getY(OPEN_WEIGHTS_BASELINE)}
           stroke="#F59E0B"
-          strokeWidth="1.2"
+          strokeWidth="1"
           strokeDasharray="2 3"
-          opacity="0.75"
+          opacity="0.85"
         />
 
-        {/* Local projected dotted guide */}
+        {/* Projected current score guide */}
         <line
           x1={padL}
           y1={getY(projectedScore)}
@@ -124,37 +152,36 @@ export const BobBenchChart: React.FC<BobBenchChartProps> = ({
           stroke="#22D3EE"
           strokeWidth="1"
           strokeDasharray="2 2"
-          opacity="0.35"
+          opacity="0.4"
         />
 
-        {/* Local History Line */}
+        {/* Stepped Local History Trace */}
         {points.length > 1 && (
-          <path
-            d={pathD}
-            fill="none"
-            stroke="#22D3EE"
-            strokeWidth="2.2"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
+          <path d={pathD} fill="none" stroke="#22D3EE" strokeWidth="2" />
         )}
 
-        {/* History Dots */}
+        {/* Square Pixel Plot Markers */}
         {points.map((p, i) => {
           const cx = getX(i);
           const cy = getY(p.score);
           const isLast = i === points.length - 1;
-          const dotFill = p.score >= CLOUD_BASELINE ? '#A855F7' : '#22D3EE';
+          const beats = p.score >= CLOUD_BASELINE;
+          const size = isLast ? 6 : 4;
+          const half = size / 2;
           return (
             <g key={p.run}>
-              <circle
-                cx={cx}
-                cy={cy}
-                r={isLast ? 4 : 2.8}
-                fill={dotFill}
-                stroke="#080914"
-                strokeWidth="1.5"
+              <rect
+                x={cx - half}
+                y={cy - half}
+                width={size}
+                height={size}
+                fill={beats ? '#A855F7' : '#22D3EE'}
+                stroke="#050712"
+                strokeWidth="1"
               />
+              {beats && (
+                <rect x={cx - 1} y={cy - 1} width="2" height="2" fill="#FACC15" />
+              )}
               <text
                 x={cx}
                 y={height - 4}
@@ -169,4 +196,5 @@ export const BobBenchChart: React.FC<BobBenchChartProps> = ({
       </svg>
     </div>
   );
-};
+});
+BobBenchChart.displayName = 'BobBenchChart';
