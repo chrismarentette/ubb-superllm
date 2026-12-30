@@ -1,28 +1,31 @@
 import React, { useState } from 'react';
-import { BookOpen, Lightbulb, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
-import { BOB_GPU_LOGO_URL, TOTAL_RECIPES } from '../game/data';
+import { BOB_GPU_LOGO_URL, CLOUD_BASELINE, TOTAL_RECIPES } from '../game/data';
 
 interface TopBarProps {
   discoveredRecipes: number;
   bestBenchScore: number;
   hintsEnabled: boolean;
+  crtEnabled: boolean;
   paused: boolean;
   muted: boolean;
   onOpenRecipeBook: () => void;
   onToggleHints: () => void;
+  onToggleCrt: () => void;
   onTogglePause: () => void;
   onToggleMute: () => void;
   onReset: () => void;
 }
 
-export const TopBar: React.FC<TopBarProps> = ({
+export const TopBar: React.FC<TopBarProps> = React.memo(({
   discoveredRecipes,
   bestBenchScore,
   hintsEnabled,
+  crtEnabled,
   paused,
   muted,
   onOpenRecipeBook,
   onToggleHints,
+  onToggleCrt,
   onTogglePause,
   onToggleMute,
   onReset,
@@ -30,103 +33,131 @@ export const TopBar: React.FC<TopBarProps> = ({
   const [confirmReset, setConfirmReset] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 bg-[#080914]/95 backdrop-blur border-b border-[#232A42] px-4 lg:px-6 h-14 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 h-10 bg-[#080B18] border-b border-[#2A3352] px-2.5 flex items-center justify-between gap-2 shrink-0 select-none">
       {/* Brand mark */}
-      <div className="flex items-center gap-3 min-w-0 shrink-0">
-        <div className="w-10 h-7 rounded bg-[#0E1120] border border-[#28304A] overflow-hidden shrink-0 flex items-center justify-center">
-          <img
-            src={BOB_GPU_LOGO_URL}
-            alt="Unbiased Bob GPU emblem"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <h1 className="font-display font-bold text-base sm:text-lg tracking-tight text-white whitespace-nowrap">
-          Unbiased Bob: <span className="text-[#22D3EE]">Super LLM</span>
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
+        <img
+          src={BOB_GPU_LOGO_URL}
+          alt="Unbiased Bob flaming GPU emblem"
+          className="w-8 sm:w-10 h-5 sm:h-6 object-cover border border-[#2A3352] pixelated shrink-0"
+        />
+        <h1 className="font-pixel text-[11px] sm:text-xs tracking-wide text-white whitespace-nowrap leading-none">
+          <span className="sm:hidden">UBB</span>
+          <span className="hidden sm:inline">UNBIASED BOB</span>{' '}
+          <span className="text-[#22D3EE] hidden sm:inline">// SUPER-LLM</span>
         </h1>
       </div>
 
-      {/* Quiet inline metadata (zero pills) */}
-      <div className="hidden md:flex items-center gap-2 text-xs font-mono tabular-nums text-slate-400 whitespace-nowrap">
-        <span className="text-slate-200">{discoveredRecipes}/{TOTAL_RECIPES}</span>
-        <span>recipes</span>
-        <span aria-hidden="true" className="text-slate-600">·</span>
-        <span>Best Bench</span>
-        <span className={bestBenchScore >= 51 ? 'text-[#FACC15] font-semibold' : 'text-[#22D3EE]'}>
-          {bestBenchScore}
+      {/* Live quiet session telemetry */}
+      <div className="hidden xl:flex items-center gap-2 text-[11px] font-mono tabular-nums text-slate-400 whitespace-nowrap">
+        <span>
+          RECIPES <span className="text-[#C084FC] font-semibold">{discoveredRecipes}/{TOTAL_RECIPES}</span>
+        </span>
+        <span className="text-[#2A3352]" aria-hidden="true">|</span>
+        <span>
+          BEST BENCH{' '}
+          <span className={bestBenchScore >= CLOUD_BASELINE ? 'text-[#FACC15] font-bold' : 'text-[#22D3EE] font-semibold'}>
+            {bestBenchScore}
+          </span>{' '}
+          <span className="text-slate-500">(CLOUD {CLOUD_BASELINE})</span>
         </span>
         {paused && (
           <>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span className="text-[#FACC15]">Paused</span>
+            <span className="text-[#2A3352]" aria-hidden="true">|</span>
+            <span className="bg-[#FACC15] text-[#050712] font-bold px-1.5 py-0.5 text-[10px]">
+              PAUSED
+            </span>
           </>
         )}
       </div>
 
-      {/* Concise single-line controls */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      {/* Sharp TUI command buttons with hotkey indicators */}
+      <div className="flex items-center gap-1 shrink-0 font-mono text-[10px] sm:text-[11px]">
         <button
           onClick={onOpenRecipeBook}
-          className="px-3 py-1.5 text-xs font-medium rounded-md bg-[#141828] hover:bg-[#1C2135] text-slate-100 border border-[#28304A] flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+          className="pixel-btn px-1.5 sm:px-2 py-1 bg-[#10162B] hover:bg-[#17203C] border border-[#2A3352] text-[#FACC15] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#22D3EE]"
+          title="Open Recipe Book & Synergies (key R)"
         >
-          <BookOpen className="w-3.5 h-3.5 text-[#FACC15]" />
-          <span className="hidden sm:inline">Recipes</span>
-          <span className="font-mono text-[#FACC15] tabular-nums">{discoveredRecipes}/{TOTAL_RECIPES}</span>
+          <span className="hidden sm:inline">[R] RECIPES </span>
+          <span className="sm:hidden">REC </span>
+          <span className="tabular-nums text-white">{discoveredRecipes}/{TOTAL_RECIPES}</span>
         </button>
 
         <button
           onClick={onToggleHints}
-          title="Toggle compatible pair hints on the workbench"
           aria-pressed={hintsEnabled}
-          className={`px-2.5 py-1.5 text-xs font-medium rounded-md border flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] ${
+          aria-label="Toggle hints"
+          className={`pixel-btn px-1.5 sm:px-2 py-1 border cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#22D3EE] ${
             hintsEnabled
-              ? 'bg-[#22D3EE]/12 border-[#22D3EE]/50 text-[#22D3EE]'
-              : 'bg-[#141828] border-[#28304A] text-slate-400 hover:text-slate-200'
+              ? 'bg-[#22D3EE]/16 border-[#22D3EE] text-[#22D3EE]'
+              : 'bg-[#10162B] border-[#2A3352] text-slate-400 hover:text-slate-200'
           }`}
+          title="Toggle compatible pair hints (key H)"
         >
-          <Lightbulb className="w-3.5 h-3.5" />
-          <span className="hidden lg:inline">Hints</span>
+          <span className="hidden sm:inline">[H] HINTS</span>
+          <span className="sm:hidden">H</span>
+        </button>
+
+        <button
+          onClick={onToggleCrt}
+          aria-pressed={crtEnabled}
+          className={`hidden sm:inline-flex pixel-btn px-2 py-1 border cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#22D3EE] ${
+            crtEnabled
+              ? 'bg-[#A855F7]/18 border-[#A855F7] text-[#D8B4FE]'
+              : 'bg-[#10162B] border-[#2A3352] text-slate-400 hover:text-slate-200'
+          }`}
+          title="Toggle CRT scanlines overlay"
+        >
+          CRT
         </button>
 
         <button
           onClick={onTogglePause}
-          title={paused ? 'Resume idle tick' : 'Pause stream ticks'}
           aria-pressed={paused}
-          className={`px-2.5 py-1.5 text-xs font-medium rounded-md border flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] ${
+          aria-label={paused ? 'Resume simulation' : 'Pause simulation'}
+          className={`pixel-btn px-1.5 sm:px-2 py-1 border cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#22D3EE] ${
             paused
-              ? 'bg-[#FACC15]/15 border-[#FACC15]/50 text-[#FACC15]'
-              : 'bg-[#141828] border-[#28304A] text-slate-300 hover:text-white'
+              ? 'bg-[#FACC15] border-[#FACC15] text-[#050712] font-bold'
+              : 'bg-[#10162B] border-[#2A3352] text-slate-300 hover:text-white'
           }`}
+          title={paused ? 'Resume idle ticks (Space)' : 'Pause simulation (Space)'}
         >
-          {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-          <span className="hidden lg:inline">{paused ? 'Resume' : 'Pause'}</span>
+          <span className="hidden md:inline">[Space] {paused ? 'RUN' : 'PAUSE'}</span>
+          <span className="hidden sm:inline md:hidden">{paused ? 'RUN' : 'PAUSE'}</span>
+          <span className="sm:hidden">{paused ? '>' : '||'}</span>
         </button>
 
         <button
           onClick={onToggleMute}
-          title={muted ? 'Unmute audio' : 'Mute audio'}
           aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-          className="p-1.5 rounded-md bg-[#141828] hover:bg-[#1C2135] border border-[#28304A] text-slate-300 hover:text-white transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+          className={`pixel-btn px-1.5 sm:px-2 py-1 border cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#22D3EE] ${
+            muted
+              ? 'bg-[#10162B] border-[#2A3352] text-slate-500'
+              : 'bg-[#10162B] border-[#2A3352] text-[#22D3EE] hover:bg-[#17203C]'
+          }`}
+          title={muted ? 'Unmute SFX (M)' : 'Mute SFX (M)'}
         >
-          {muted ? <VolumeX className="w-4 h-4 text-slate-500" /> : <Volume2 className="w-4 h-4 text-[#22D3EE]" />}
+          <span className="hidden md:inline">[M] {muted ? 'MUTE' : 'SFX'}</span>
+          <span className="hidden sm:inline md:hidden">{muted ? 'MUTE' : 'SFX'}</span>
+          <span className="sm:hidden">{muted ? 'M' : 'SFX'}</span>
         </button>
 
         {confirmReset ? (
-          <div className="flex items-center gap-1 pl-1">
+          <div className="flex items-center gap-1 pl-0.5">
             <button
               onClick={() => {
                 setConfirmReset(false);
                 onReset();
               }}
-              className="px-2 py-1.5 text-xs font-semibold rounded-md bg-[#F87171] hover:bg-[#ef4444] text-[#080914] cursor-pointer whitespace-nowrap shrink-0"
+              className="pixel-btn px-2 py-1 bg-[#F87171] border border-[#F87171] text-[#050712] font-bold cursor-pointer whitespace-nowrap shrink-0"
             >
-              Confirm
+              CONFIRM
             </button>
             <button
               onClick={() => setConfirmReset(false)}
-              className="px-2 py-1.5 text-xs rounded-md bg-[#141828] border border-[#28304A] text-slate-300 cursor-pointer whitespace-nowrap shrink-0"
+              className="pixel-btn px-1.5 py-1 bg-[#10162B] border border-[#2A3352] text-slate-300 cursor-pointer whitespace-nowrap shrink-0"
             >
-              Cancel
+              NO
             </button>
           </div>
         ) : (
@@ -134,12 +165,13 @@ export const TopBar: React.FC<TopBarProps> = ({
             onClick={() => setConfirmReset(true)}
             title="Reset saved stream progress"
             aria-label="Reset progress"
-            className="p-1.5 rounded-md bg-[#141828] hover:bg-[#1C2135] border border-[#28304A] text-slate-400 hover:text-[#F87171] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+            className="pixel-btn px-2 py-1 bg-[#10162B] hover:bg-[#17203C] border border-[#2A3352] text-slate-400 hover:text-[#F87171] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#22D3EE]"
           >
-            <RotateCcw className="w-4 h-4" />
+            RST
           </button>
         )}
       </div>
     </header>
   );
-};
+});
+TopBar.displayName = 'TopBar';

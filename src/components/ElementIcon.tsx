@@ -6,159 +6,422 @@ interface ElementIconProps {
   className?: string;
 }
 
-export const ElementIcon: React.FC<ElementIconProps> = ({ id, className = 'w-6 h-6' }) => {
-  switch (id) {
-    case 'base_weights':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="4" y="4" width="16" height="16" rx="2.5" stroke="#22D3EE" strokeWidth="1.75" />
-          <circle cx="9" cy="9" r="1.4" fill="#22D3EE" />
-          <circle cx="15" cy="9" r="1.4" fill="#F8FAFC" />
-          <circle cx="9" cy="15" r="1.4" fill="#F8FAFC" />
-          <circle cx="15" cy="15" r="1.4" fill="#22D3EE" />
-          <path d="M9 9h6M9 15h6M9 9v6M15 9v6" stroke="#22D3EE" strokeOpacity="0.45" strokeWidth="1.2" />
-        </svg>
-      );
-    case 'quant':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M4 18V8h4V4h8v4h4v10H4z" stroke="#FACC15" strokeWidth="1.75" strokeLinejoin="round" />
-          <path d="M8 14h2M12 10v4M15 12h1" stroke="#FACC15" strokeWidth="1.75" strokeLinecap="round" />
-        </svg>
-      );
-    case 'kv_cache':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="4" y="5" width="7" height="6" rx="1.2" stroke="#34D399" strokeWidth="1.75" />
-          <rect x="13" y="5" width="7" height="6" rx="1.2" stroke="#34D399" strokeWidth="1.75" fill="#34D399" fillOpacity="0.18" />
-          <rect x="4" y="13" width="7" height="6" rx="1.2" stroke="#34D399" strokeWidth="1.75" fill="#34D399" fillOpacity="0.18" />
-          <rect x="13" y="13" width="7" height="6" rx="1.2" stroke="#34D399" strokeWidth="1.75" />
-        </svg>
-      );
-    case 'mtp_drafter':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M4 12h7M11 12l-3-3M11 12l-3 3" stroke="#A855F7" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M13 8h6M13 12h7M13 16h5" stroke="#22D3EE" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      );
-    case 'calibration_data':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M3 18h18" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" />
-          <path d="M4 17c2.5 0 3.8-10 8-10s5.5 10 8 10" stroke="#34D399" strokeWidth="2" strokeLinecap="round" />
-          <line x1="12" y1="5" x2="12" y2="18" stroke="#FACC15" strokeWidth="1.25" strokeDasharray="2 2" />
-        </svg>
-      );
-    case 'four_bit_quant':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="4" y="4" width="16" height="16" rx="3" stroke="#22D3EE" strokeWidth="1.75" fill="#22D3EE" fillOpacity="0.12" />
-          <path d="M8 9v6M8 12h3M11 9v6" stroke="#F8FAFC" strokeWidth="1.7" strokeLinecap="round" />
-          <circle cx="15.5" cy="12" r="2.2" stroke="#FACC15" strokeWidth="1.7" />
-        </svg>
-      );
-    case 'one_bit_gremlin':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M6 10l-2-5 5 3h6l5-3-2 5a6 6 0 01-12 0z" stroke="#F87171" strokeWidth="1.75" strokeLinejoin="round" fill="#F87171" fillOpacity="0.16" />
-          <path d="M9.5 12h1M13.5 12h1" stroke="#FACC15" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M9.5 16l1.5-1 1 1 1-1 1.5 1" stroke="#F8FAFC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'flash_attention':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M13 2L5 13h6l-1 9 9-11h-6l0-9z" stroke="#22D3EE" strokeWidth="1.75" strokeLinejoin="round" fill="#22D3EE" fillOpacity="0.2" />
-        </svg>
-      );
-    case 'clean_context':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" stroke="#34D399" strokeWidth="1.75" fill="#34D399" fillOpacity="0.14" />
-          <path d="M9 12l2 2 4-4" stroke="#F8FAFC" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'speculative_engine':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M5 17l4-4-4-4M11 17l4-4-4-4" stroke="#A855F7" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M17 17l3-4-3-4" stroke="#22D3EE" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'calibrated_q4':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <circle cx="12" cy="12" r="8" stroke="#34D399" strokeWidth="1.75" fill="#34D399" fillOpacity="0.1" />
-          <path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke="#34D399" strokeWidth="1.6" strokeLinecap="round" />
-          <circle cx="12" cy="12" r="2.6" fill="#FACC15" />
-        </svg>
-      );
-    case 'bonsai_quant':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M12 20v-7M12 13c0-3 3-4 5-4M12 15c0-2-2.5-3-4-3" stroke="#FACC15" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="17" cy="8" r="2.8" fill="#34D399" fillOpacity="0.28" stroke="#34D399" strokeWidth="1.5" />
-          <circle cx="7.5" cy="10.5" r="2.3" fill="#34D399" fillOpacity="0.28" stroke="#34D399" strokeWidth="1.5" />
-          <circle cx="12" cy="6.5" r="2.6" fill="#22D3EE" fillOpacity="0.28" stroke="#22D3EE" strokeWidth="1.5" />
-          <path d="M7 20h10" stroke="#94A3B8" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      );
-    case 'pocket_model':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="6" y="3" width="12" height="18" rx="2.5" stroke="#FACC15" strokeWidth="1.75" fill="#FACC15" fillOpacity="0.1" />
-          <line x1="10" y1="17.5" x2="14" y2="17.5" stroke="#22D3EE" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M9.5 9l2.5 2.5L15 8" stroke="#34D399" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'turbo_pipeline':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="3" y="6" width="18" height="12" rx="3" stroke="#A855F7" strokeWidth="1.75" fill="#A855F7" fillOpacity="0.14" />
-          <path d="M7 12h10M13 8.5L17 12l-4 3.5" stroke="#22D3EE" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'verified_drafter':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="4" y="5" width="16" height="14" rx="2.5" stroke="#22D3EE" strokeWidth="1.75" />
-          <path d="M8 12l2.6 2.6L16 9.2" stroke="#34D399" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'homelab_workhorse':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <rect x="3" y="4" width="18" height="7" rx="1.5" stroke="#22D3EE" strokeWidth="1.75" fill="#22D3EE" fillOpacity="0.12" />
-          <rect x="3" y="13" width="18" height="7" rx="1.5" stroke="#FACC15" strokeWidth="1.75" fill="#FACC15" fillOpacity="0.12" />
-          <circle cx="7" cy="7.5" r="1.2" fill="#34D399" />
-          <circle cx="7" cy="16.5" r="1.2" fill="#34D399" />
-          <path d="M11 7.5h6M11 16.5h6" stroke="#F8FAFC" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      );
-    case 'speedrun_stack':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path d="M4 17a8 8 0 1116 0" stroke="#FACC15" strokeWidth="1.9" strokeLinecap="round" />
-          <path d="M12 15l4.2-4.8" stroke="#A855F7" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="12" cy="15.5" r="1.8" fill="#22D3EE" />
-        </svg>
-      );
-    case 'super_llm':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-          <path
-            d="M12 2.5l2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6-4.4-4.3 6.1-.9L12 2.5z"
-            stroke="#A855F7"
-            strokeWidth="1.75"
-            fill="#22D3EE"
-            fillOpacity="0.22"
-            strokeLinejoin="round"
-          />
-          <circle cx="12" cy="11.5" r="2.2" fill="#FACC15" />
-        </svg>
-      );
-    default:
-      return null;
-  }
+// Shared 16-bit palette anchored to the flaming dual-fan GPU logo
+const P: Record<string, string> = {
+  '.': '', // transparent
+  k: '#050712', // dark pixel outline
+  // Cyans
+  c: '#22D3EE',
+  C: '#67E8F9',
+  b: '#0E7490',
+  // Violets
+  v: '#A855F7',
+  V: '#D8B4FE',
+  p: '#6B21A8',
+  // Gold / Amber
+  y: '#FACC15',
+  Y: '#FEF08A',
+  a: '#D97706',
+  // Emerald
+  g: '#34D399',
+  G: '#A7F3D0',
+  d: '#059669',
+  // Coral / Red
+  r: '#F87171',
+  R: '#FCA5A5',
+  m: '#B91C1C',
+  // Wood / Brown (bonsai trunk)
+  n: '#92400E',
+  N: '#B45309',
+  // Neutrals / Steel
+  w: '#F8FAFC',
+  s: '#CBD5E1',
+  t: '#64748B',
+  e: '#1E293B',
+  i: '#0F172A',
 };
+
+// Strictly 16x16 pixel matrices for every element
+const SPRITES: Record<ElementId, readonly string[]> = {
+  base_weights: [
+    '................',
+    '.kkkkkkkkkkkkkk.',
+    'kbbccccccccccbbk',
+    'kbiCCiiiiiiCCibk',
+    'kbiCCbbbbbCCbibk',
+    'kbiiibiiiibiiibk',
+    'kbiiibkbbkbiiibk',
+    'kbiiibkCCkbiiibk',
+    'kbiiibkCCkbiiibk',
+    'kbiiibkbbkbiiibk',
+    'kbiiibiiiibiiibk',
+    'kbiwwbbbbbbCCibk',
+    'kbiCCiiiiiiwwibk',
+    'kbbccccccccccbbk',
+    '.kkkkkkkkkkkkkk.',
+    '................',
+  ],
+  quant: [
+    '...kkkkkkkkkk...',
+    '..kYYYYyyyyyyk..',
+    '..kyyaaaaaayyk..',
+    '...kkkkyykkkk...',
+    '.....kkyykk.....',
+    '.kkkkkkYYkkkkkk.',
+    'kssssssssssssssk',
+    'kttCCCCCCCCCCttk',
+    '.kkbbccccccbbkk.',
+    '..kbbbbbbbbbbk..',
+    '..kbiiwbbwiiwk..',
+    'kssbbccbbccbbssk',
+    'kttttttttttttttk',
+    'keeeeeeeeeeeeeek',
+    '.kkkkkkkkkkkkkk.',
+    '................',
+  ],
+  kv_cache: [
+    '................',
+    '.kkkkkk..kkkkkk.',
+    'kGGGGGGkkggggggk',
+    'kgwGddgkkdGGwddk',
+    'kgddGGgkkdddGddk',
+    'kddddddkkddddddk',
+    '.kkkkkk..kkkkkk.',
+    '.kcccckkkkcccck.',
+    '.keeeee..eeeeek.',
+    '.kkkkkk..kkkkkk.',
+    'kggggggkkGGGGGGk',
+    'kdGGwddkkgwGddgk',
+    'kdddGddkkgddGGgk',
+    'kddddddkkddddddk',
+    '.kkkkkkkkkkkkkk.',
+    '................',
+  ],
+  mtp_drafter: [
+    '................',
+    '..kkk...kkk..kk.',
+    '.kpVpk.kpcCk.kCk',
+    '.kkvVpk.kCCckkCk',
+    '..kkvVpk.kCckkCk',
+    '...kkvVpk.kckkCk',
+    '....kkvVkkcckkck',
+    '.....kvVkkCCkcck',
+    '.....kvVkkCCkcck',
+    '....kkvVkkcckkck',
+    '...kkvVpk.kckkCk',
+    '..kkvVpk.kCckkCk',
+    '.kkvVpk.kCCckkCk',
+    '.kpVpk.kpcCk.kCk',
+    '..kkk...kkk..kk.',
+    '................',
+  ],
+  calibration_data: [
+    '................',
+    '.kkkkkkkkkkkkkk.',
+    'kiiiiiiYYiiiiiik',
+    'kiiiiiiyyiiiiiik',
+    'kiiiiiGggGiiiiik',
+    'kiiiiiGyygiiiiik',
+    'kiiiiGGyyGGiiiik',
+    'kiiiiGGyyGGiiiik',
+    'kiiiGGGyyGGGiiik',
+    'kiiGGggyyggGGiik',
+    'kiGGgggYYgggGGik',
+    'kGGggggYYggggGGk',
+    'kssssssYYssssssk',
+    'keeeeeeeeeeeeeek',
+    '.kkkkkkkkkkkkkk.',
+    '................',
+  ],
+  four_bit_quant: [
+    '....k.k..k.k....',
+    '..kkkkkkkkkkkk..',
+    '.kCCccccccccCCk.',
+    'kcciwwwwwwwwicck',
+    'kcciwiwiiwwiicck',
+    '.kciwiwiiwiwicck',
+    'kcciwwwiiwwiicck',
+    'kcciiiwiiwiwicck',
+    '.kciiiwiiwwiicck',
+    'kcciiiiiiiiiicck',
+    'kbbccccccccccbbk',
+    '.kkyykkyykkyykk.',
+    '..kaa..aa..aa...',
+    '..kYY..YY..YY...',
+    '...kk..kk..kk...',
+    '................',
+  ],
+  one_bit_gremlin: [
+    '.kk..........kk.',
+    'kRRk........kRRk',
+    'krrmk.kkkk.kmrrk',
+    '.krmkrrrrrrkmrk.',
+    '..kRRRRrrrrRRk..',
+    '..krrrrrrrrrrk..',
+    '.krrkYYkkYYkrrk.',
+    '.krrkyykkYYkrrk.',
+    '.krrmrrrrrrmrrk.',
+    '.krrkwkwkwkwrrk.',
+    '.krmkwwwwwwkmrk.',
+    '..kmmkmmmmkmmk..',
+    '...kmrrmmrrmk...',
+    '..kmmk.kk.kmmk..',
+    '..kkk......kkk..',
+    '................',
+  ],
+  flash_attention: [
+    '.......kkkkkk...',
+    '......kVCCCCk...',
+    '.....kVCwwwCk...',
+    '....kVCwwCCk....',
+    '...kVCwwCCk.....',
+    '..kVCwwCCkkkkkk.',
+    '..kCwwwwCCCCCck.',
+    '..kkkkkwwCCcck..',
+    '......kwwCCck...',
+    '.....kCwCCck....',
+    '....kVCwCck.....',
+    '...kVCwCck......',
+    '..kVCcCck.......',
+    '..kVbbck........',
+    '...kkkk.........',
+    '................',
+  ],
+  clean_context: [
+    '......kkkk......',
+    '...kkkGGGGkkk...',
+    '.kkGGggggggGGkk.',
+    '.kggdggggggdggk.',
+    '.kgdgggggggwdgk.',
+    '.kgdggggggwwdgk.',
+    '.kgdgwwggwwgdgk.',
+    '.kgdggwwwwgdggk.',
+    '..kgdggwwgdggk..',
+    '..kgdgggggdggk..',
+    '...kgdgggdggk...',
+    '....kggggggk....',
+    '.....kddddk.....',
+    '......kddk......',
+    '.......kk.......',
+    '................',
+  ],
+  speculative_engine: [
+    '.......kk.......',
+    '......kVVk......',
+    '.....kVvvVk.....',
+    '.....kvwwvk.....',
+    '....kvpCCpvk....',
+    '....kvpCCpvk....',
+    '...kppvvvvppk...',
+    '..kpVVvvvvVVpk..',
+    '.kpVVkppppkVVpk.',
+    '.kppk.kCCk.kppk.',
+    '..kk.kCwwCk.kk..',
+    '.....kCYYCk.....',
+    '......kCCk......',
+    '......kcck......',
+    '.......kk.......',
+    '................',
+  ],
+  calibrated_q4: [
+    '......kkkk......',
+    '....kkdGGdkk....',
+    '...kdggYYggdk...',
+    '..kdgiiyyiidgk..',
+    '.kdgiigyygiigdk.',
+    '.kdgiggyyggigdk.',
+    'kGYygYYwwYYgyYGk',
+    'kggyyyywwyyyyggk',
+    'kGYygYYwwYYgyYGk',
+    '.kdgiggyyggigdk.',
+    '.kdgiigyygiigdk.',
+    '..kdgiiyyiidgk..',
+    '...kdggYYggdk...',
+    '....kkdGGdkk....',
+    '......kkkk......',
+    '................',
+  ],
+  bonsai_quant: [
+    '....kkkkkk......',
+    '..kkGGGGGGkkk...',
+    '.kGGggGGgCGGgk..',
+    '.kgggdggGggCgck.',
+    '..kkkggdnnkCCck.',
+    'kkkkkddnnk.kkk..',
+    'kGGggkknnk......',
+    'kggdgknnNnk.....',
+    '.kkkkkNnnnk.....',
+    '......kNNnk.....',
+    '...kkknNNnkkk...',
+    '..kssssssssssk..',
+    '..kttttttttttk..',
+    '...keeeeeeeeek..',
+    '....kkkkkkkkk...',
+    '................',
+  ],
+  pocket_model: [
+    '...kkkkkkkkkk...',
+    '..kYYYYyyyyyyk..',
+    '..kyeeeeeeeeeyk.',
+    '..kyekCCCCkeyk..',
+    '..kyekCwwCkeyk..',
+    '..kyekcCCckeyk..',
+    '..kyekcccckeyk..',
+    '..kyeeeeeeeeeyk.',
+    '..kyyttaaayyyk..',
+    '..kykckaaagkyk..',
+    '..kykkkaaakkyk..',
+    '..kyyyaaaaryyk..',
+    '..kyaaaaaaaayk..',
+    '..kssssssssssk..',
+    '...kkkkkkkkkk...',
+    '................',
+  ],
+  turbo_pipeline: [
+    '................',
+    '.kkkkkkkkkkkkkk.',
+    'kpVVVVVVVVVVVVpk',
+    'kvppppppppppppvk',
+    'kpeeeCCeCCeeCcpk',
+    'kpweCCCCCCCwCCpk',
+    'kpewCCCCwwwCCwpk',
+    'kpweCCCCCCCwCCpk',
+    'kpeeeCCeCCeeCcpk',
+    'kvppppppppppppvk',
+    'kppVVvvvvvvVVppk',
+    '.kkkkkkkkkkkkkk.',
+    '..kcck....kcck..',
+    '..kCCk....kCCk..',
+    '...kk......kk...',
+    '................',
+  ],
+  verified_drafter: [
+    '................',
+    '..kkkkkkkkkkkk..',
+    '.kCCccccccccCCk.',
+    'kcciiiiiiiiiiick',
+    'kcbiwwwwwwggwick',
+    'kcbiwwwwggGgwcck',
+    'kbbiwGGggGgwickk',
+    'kbbiwwgGggwick..',
+    'kbbiwwwggwick...',
+    'kbbiiiiiiiiik...',
+    'kbbccccccccck...',
+    '.kbbccccccbbk...',
+    '.kCCbb..bbCCk...',
+    '..kkk....kkk....',
+    '................',
+    '................',
+  ],
+  homelab_workhorse: [
+    '................',
+    '.kkkkkkkkkkkkkk.',
+    'kssssssssssssssk',
+    'keggeeeeeeeeeegk',
+    'keggewwwwwwweyak',
+    'ketttttttttttttk',
+    '.kkkkkkkkkkkkkk.',
+    'kssssssssssssssk',
+    'keCCeeeeeeeeeeCk',
+    'keCCewwwwwwweyak',
+    'ketttttttttttttk',
+    'keeeeeeeeeeeeeek',
+    'kYYyeeeeeeeeeyYk',
+    '.kk..kkkkkk..kk.',
+    '................',
+    '................',
+  ],
+  speedrun_stack: [
+    '......kkkk......',
+    '....kkYYYYkk....',
+    '..kkYyttttyYkk..',
+    '.kyytiiiiiiityk.',
+    '.kytiiiiiivvtyk.',
+    'kyytiiiiivVityyk',
+    'kytiiiiivViiityk',
+    'kytiiiiVViiiityk',
+    'kyyiiiVViiiiiyyk',
+    '.kytiiCCiiiiytk.',
+    '.kyytiCCiiiytkk.',
+    '..kyttttttttyk..',
+    '...kyaaaaaayk...',
+    '....kYYYYYYk....',
+    '.....kkkkkk.....',
+    '................',
+  ],
+  super_llm: [
+    '..k...k..k...k..',
+    '.kYk.kYkkYk.kYk.',
+    '.kyYkyyYYyykyYk.',
+    '..kYYYYYYYYYYk..',
+    '..kppvvvvvvppk..',
+    '.kvVVccccccVVvk.',
+    'kvVVCCwwwwCCVVvk',
+    'ksskksssssskkssk',
+    'kskCCksssskCCksk',
+    'kskcCksssskcCksk',
+    'ksskksssssskkssk',
+    'keeeeeeeeeeeeeek',
+    '.kkaaYYaaYYaakk.',
+    '..kYYaaYYaaYYk..',
+    '...kkkkkkkkkk...',
+    '................',
+  ],
+};
+
+function renderPixelGrid(grid: readonly string[]) {
+  const rects: React.ReactElement[] = [];
+  for (let y = 0; y < grid.length; y++) {
+    const row = grid[y];
+    let x = 0;
+    while (x < row.length) {
+      const ch = row[x];
+      const fill = P[ch];
+      if (!fill) {
+        x++;
+        continue;
+      }
+      let runEnd = x + 1;
+      while (runEnd < row.length && row[runEnd] === ch) {
+        runEnd++;
+      }
+      rects.push(
+        <rect
+          key={`${x}-${y}`}
+          x={x}
+          y={y}
+          width={runEnd - x}
+          height={1}
+          fill={fill}
+        />
+      );
+      x = runEnd;
+    }
+  }
+  return rects;
+}
+
+const SPRITE_RECTS: Record<ElementId, React.ReactElement[]> = (
+  Object.keys(SPRITES) as ElementId[]
+).reduce((acc, id) => {
+  acc[id] = renderPixelGrid(SPRITES[id]);
+  return acc;
+}, {} as Record<ElementId, React.ReactElement[]>);
+
+export const ElementIcon: React.FC<ElementIconProps> = React.memo(
+  ({ id, className = 'w-6 h-6' }) => {
+    const rects = SPRITE_RECTS[id];
+    if (!rects) return null;
+    return (
+      <svg
+        viewBox="0 0 16 16"
+        shapeRendering="crispEdges"
+        className={`${className} pixelated shrink-0`}
+        aria-hidden="true"
+      >
+        {rects}
+      </svg>
+    );
+  }
+);
+ElementIcon.displayName = 'ElementIcon';

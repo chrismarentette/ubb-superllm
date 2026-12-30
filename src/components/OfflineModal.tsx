@@ -1,5 +1,4 @@
 import React from 'react';
-import { Coffee } from 'lucide-react';
 import { formatNumber } from '../game/engine';
 
 interface OfflineModalProps {
@@ -19,40 +18,50 @@ export const OfflineModal: React.FC<OfflineModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/78 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Welcome Back"
     >
-      <div className="w-full max-w-sm bg-[#0E1120] border border-[#28304A] rounded-2xl p-5 anim-pop space-y-3">
-        <div className="flex items-center gap-2 text-[#22D3EE]">
-          <Coffee className="w-5 h-5" />
-          <h2 className="font-display font-bold text-lg text-white">Welcome Back</h2>
+      <div className="w-full max-w-sm bg-[#0B0F1F] border-2 border-[#22D3EE] anim-pop shadow-[6px_6px_0px_#050712] font-mono">
+        <div className="px-3 py-2 bg-[#090D1C] border-b border-[#2A3352] flex items-center justify-between text-[11px]">
+          <span className="bg-[#22D3EE] text-[#050712] font-bold px-1.5 py-0.5">
+            display-popup
+          </span>
+          <span className="font-pixel text-[10px] text-white">
+            SESSION RESUMED
+          </span>
         </div>
-        <p className="text-sm text-slate-300 leading-relaxed">
-          Your local rig hummed safely for <strong className="text-white">{mins} min</strong> while
-          you stepped away—no crises triggered and KLD stayed untouched.
-        </p>
-        <div className="grid grid-cols-2 gap-2 text-center">
-          <div className="bg-[#141828] border border-[#232A42] rounded-lg p-2.5">
-            <div className="text-[10px] font-mono text-slate-400">Safe Tokens</div>
-            <div className="font-mono font-bold text-[#22D3EE] tabular-nums">
-              +{formatNumber(Math.floor(tokensEarned))}
+
+        <div className="p-4 space-y-3">
+          <p className="text-[12px] text-slate-300 leading-relaxed">
+            Your local rig hummed safely for{' '}
+            <strong className="text-white">{mins} min</strong> while you stepped away — zero
+            crises triggered and KLD stayed untouched.
+          </p>
+
+          <div className="grid grid-cols-2 gap-1.5 text-center tabular-nums">
+            <div className="bg-[#060914] border border-[#2A3352] p-2">
+              <div className="text-[9px] text-slate-400">SAFE TOKENS</div>
+              <div className="font-bold text-sm text-[#22D3EE]">
+                +{formatNumber(Math.floor(tokensEarned))}
+              </div>
+            </div>
+            <div className="bg-[#060914] border border-[#2A3352] p-2">
+              <div className="text-[9px] text-slate-400">SAFE SUBS</div>
+              <div className="font-bold text-sm text-[#FACC15]">
+                +{formatNumber(Math.floor(viewsEarned))}
+              </div>
             </div>
           </div>
-          <div className="bg-[#141828] border border-[#232A42] rounded-lg p-2.5">
-            <div className="text-[10px] font-mono text-slate-400">Safe Views</div>
-            <div className="font-mono font-bold text-[#FACC15] tabular-nums">
-              +{formatNumber(Math.floor(viewsEarned))}
-            </div>
-          </div>
+
+          <button
+            onClick={onDismiss}
+            className="pixel-btn w-full py-2 bg-[#22D3EE] hover:bg-[#38BDF8] border border-[#67E8F9] text-[#050712] font-bold text-[11px] cursor-pointer"
+          >
+            &gt; RESUME STREAM [ESC]
+          </button>
         </div>
-        <button
-          onClick={onDismiss}
-          className="w-full py-2.5 rounded-lg bg-[#22D3EE] hover:bg-[#38bdf8] text-[#080914] font-display font-bold text-sm cursor-pointer transition-colors"
-        >
-          Resume Stream
-        </button>
       </div>
     </div>
   );

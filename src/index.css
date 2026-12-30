@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Silkscreen", "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-studio-bg: #080914;
-  --color-studio-panel: #0e1120;
-  --color-studio-card: #141828;
-  --color-studio-elevated: #1c2135;
-  --color-studio-border: #28304a;
+  --font-vt: "VT323", "JetBrains Mono", monospace;
+  --color-studio-bg: #060914;
+  --color-studio-panel: #0b0f1f;
+  --color-studio-card: #10162b;
+  --color-studio-elevated: #17203c;
+  --color-studio-border: #2a3352;
   --color-bob-cyan: #22d3ee;
   --color-bob-yellow: #facc15;
   --color-bob-amber: #f59e0b;
@@ -22,33 +23,80 @@
   body,
   #root {
     min-height: 100%;
-    background-color: #080914;
-    color: #f8fafc;
+    background-color: #060914;
+    color: #f1f5f9;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Subtle optical compensation for dark surfaces */
   body {
-    letter-spacing: 0.008em;
+    letter-spacing: 0.005em;
   }
 
-  /* Crisp thin scrollbar fitting the midnight studio aesthetic */
+  /* Razor-sharp terminal scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #0b0d1a;
+    background: #060914;
   }
   ::-webkit-scrollbar-thumb {
-    background: #28304a;
-    border-radius: 3px;
+    background: #2a3352;
+    border-radius: 0px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3b466b;
+    background: #3d4b76;
   }
+}
+
+/* Pixel-crisp rendering utilities */
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.font-pixel {
+  font-family: var(--font-display);
+}
+
+.font-vt {
+  font-family: var(--font-vt);
+}
+
+/* Authentic tmux pane geometry */
+.tmux-pane {
+  position: relative;
+  border: 1px solid #2a3352;
+  background-color: #0b0f1f;
+}
+
+.tmux-pane-active {
+  border-color: #22d3ee;
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.18);
+}
+
+.tmux-pane-violet {
+  border-color: #a855f7;
+  box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.2);
+}
+
+.tmux-pane-crisis {
+  border-color: #f87171;
+  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.25);
+}
+
+/* Chunky 16-bit bevel/drop-shadow button */
+.pixel-btn {
+  border-radius: 0px;
+  box-shadow: 2px 2px 0px #050712;
+  transition: filter 100ms ease, transform 60ms ease, background-color 100ms ease, border-color 100ms ease;
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px #050712;
 }
 
 /* Subtle CRT scanline sheen echoing Bob's portrait style */
@@ -62,14 +110,93 @@
   );
 }
 
-/* Snappy compositor-only micro-animations */
+/* Full-viewport toggleable CRT overlay (subtle for WCAG AA readability) */
+.crt-screen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.032) 0px,
+      rgba(255, 255, 255, 0.032) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(
+      ellipse at center,
+      transparent 62%,
+      rgba(3, 5, 12, 0.42) 100%
+    );
+}
+
+/* Snappy 16-bit compositor-only micro-animations */
+@keyframes blinkStep {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pixelBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes pixelHype {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.015);
+  }
+}
+
+@keyframes pixelPanic {
+  0%, 100% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes offloadFlash {
+  0%, 49% {
+    background-color: #f59e0b;
+    opacity: 1;
+  }
+  50%, 100% {
+    background-color: #f87171;
+    opacity: 0.7;
+  }
+}
+
+@keyframes busGlow {
+  0%, 100% {
+    opacity: 0.82;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @keyframes popIn {
   0% {
-    transform: scale(0.92);
+    transform: scale(0.94);
     opacity: 0;
   }
   60% {
-    transform: scale(1.04);
+    transform: scale(1.03);
     opacity: 1;
   }
   100% {
@@ -98,7 +225,7 @@
 
 @keyframes floatBurst {
   0% {
-    transform: translateY(0) scale(0.9);
+    transform: translateY(0) scale(0.95);
     opacity: 0;
   }
   18% {
@@ -106,14 +233,14 @@
     opacity: 1;
   }
   100% {
-    transform: translateY(-42px) scale(0.96);
+    transform: translateY(-40px) scale(0.96);
     opacity: 0;
   }
 }
 
 @keyframes slideFade {
   0% {
-    transform: translateY(6px);
+    transform: translateY(4px);
     opacity: 0;
   }
   100% {
@@ -122,55 +249,57 @@
   }
 }
 
-@keyframes moodBounce {
-  0%, 100% {
-    transform: scale(1) translateY(0);
-  }
-  50% {
-    transform: scale(1.03) translateY(-2px);
-  }
+.anim-blink {
+  animation: blinkStep 1s steps(1) infinite;
 }
 
-@keyframes moodTilt {
-  0%, 100% {
-    transform: rotate(-1deg) translateX(0);
-  }
-  50% {
-    transform: rotate(1deg) translateX(1px);
-  }
+.anim-bob-chill {
+  animation: pixelBob 1.8s steps(2) infinite;
+}
+
+.anim-bob-hyped {
+  animation: pixelHype 0.35s steps(2) infinite;
+}
+
+.anim-bob-panic {
+  animation: pixelPanic 0.22s steps(2) infinite;
+}
+
+.anim-offload-blink {
+  animation: offloadFlash 0.7s steps(2) infinite;
+}
+
+.anim-bus-glow {
+  animation: busGlow 1.6s ease-in-out infinite;
 }
 
 .anim-pop {
-  animation: popIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: popIn 200ms steps(6) forwards;
 }
 
 .anim-shake {
-  animation: shakeX 260ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  animation: shakeX 260ms steps(5) both;
 }
 
 .anim-float-burst {
-  animation: floatBurst 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: floatBurst 760ms ease-out forwards;
 }
 
 .anim-slide-fade {
-  animation: slideFade 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.anim-mood-hyped {
-  animation: moodBounce 420ms ease-in-out 2;
-}
-
-.anim-mood-panic {
-  animation: moodTilt 240ms ease-in-out 3;
+  animation: slideFade 180ms ease-out forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .anim-blink,
+  .anim-bob-chill,
+  .anim-bob-hyped,
+  .anim-bob-panic,
+  .anim-offload-blink,
+  .anim-bus-glow,
   .anim-pop,
   .anim-shake,
   .anim-float-burst,
-  .anim-slide-fade,
-  .anim-mood-hyped,
-  .anim-mood-panic {
+  .anim-slide-fade {
     animation: none !important;
     transition: none !important;
   }

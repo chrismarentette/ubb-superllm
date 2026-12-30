@@ -3,6 +3,7 @@ import { ChatCamColumn } from './components/ChatCamColumn';
 import { OfflineModal } from './components/OfflineModal';
 import { RecipeBookModal } from './components/RecipeBookModal';
 import { StreamRigColumn } from './components/StreamRigColumn';
+import { TmuxStatusBar } from './components/TmuxStatusBar';
 import { TopBar } from './components/TopBar';
 import { VictoryModal } from './components/VictoryModal';
 import { WorkbenchColumn } from './components/WorkbenchColumn';
@@ -30,6 +31,8 @@ import {
   TipBannerState,
 } from './game/types';
 
+const CRT_STORAGE_KEY = 'unbiased_bob_crt_v1';
+
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -49,6 +52,16 @@ export default function App() {
   const [showVictory, setShowVictory] = useState(false);
   const [hypedUntil, setHypedUntil] = useState(0);
   const [promptLog, setPromptLog] = useState<PromptLogEntry[]>([]);
+  const [activePane, setActivePane] = useState<0 | 1 | 2>(1);
+  const [inspectedId, setInspectedId] = useState<ElementId | null>('base_weights');
+  const [promptBurst, setPromptBurst] = useState<{ id: number; amount: number } | null>(null);
+  const [crtEnabled, setCrtEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(CRT_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [offlineSummary, setOfflineSummary] = useState<{
     seconds: number;
     tokens: number;
@@ -56,20 +69,22 @@ export default function App() {
   } | null>(null);
 
   const nextMsgId = useRef(10);
+  const burstTimerRef = useRef<number | null>(null);
+
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 1,
       author: 'System',
       platform: 'system',
       color: '#22D3EE',
-      text: 'Stream live · Pause anytime, zero pressure.',
+      text: 'tmux session [ubb] live · Pause anytime [Space], zero pressure.',
     },
     {
       id: 2,
       author: '@UnbiasedBob',
       platform: 'youtube',
       color: '#FACC15',
-      text: 'Chat, drag Base Weights + Quant into the workbench to get started!',
+      text: 'Chat, click Base Weights + Quant into the Fusion Chamber to kick things off!',
       isBob: true,
     },
     {
@@ -93,12 +108,12 @@ export default function App() {
       ? {
           kind: 'onboarding',
           title: "Bob's Lab",
-          body: 'Combine elements to unlock all 13 recipes, then tune adjacent rig slots to beat Cloud (51) on Bob-Bench.',
+          body: 'Combine elements to unlock all 13 recipes, then tune adjacent rig bays to beat Cloud (51) on Bob-Bench.',
         }
       : {
           kind: 'onboarding',
           title: "Bob's Stream Tip",
-          body: 'Chat, drag Base Weights + Quant into the workbench to get started!',
+          body: 'Click Base Weights + Quant into the workbench, then hit Combine!',
         }
   );
 
@@ -106,6 +121,19 @@ export default function App() {
   useEffect(() => {
     synth.setMuted(state.muted);
   }, [state.muted]);
+
+  // Persist CRT toggle separately from SaveState v2
+  const handleToggleCrt = useCallback(() => {
+    setCrtEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(CRT_STORAGE_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   // Apply gentle offline bonus once on boot if user stepped away
   useEffect(() => {
@@ -149,7 +177,17 @@ export default function App() {
     ]);
   }, []);
 
-  const stats = useMemo(() => evaluateRigStats(state), [state]);
+  const stats = useMemo(
+    () => evaluateRigStats(state),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      state.vramTierIndex,
+      state.equippedIds,
+      state.discoveredIds,
+      state.crisis.limitActive,
+      state.crisis.poisonPenalty,
+    ]
+  );
   const statsRef = useRef(stats);
   statsRef.current = stats;
 
@@ -163,15 +201,26 @@ export default function App() {
     [state.bestByBracket]
   );
 
+  // Guided first-3-step loop derived strictly from real progress
+  const onboardingStep: 0 | 1 | 2 | 3 = useMemo(() => {
+    const hasCraftedRecipe = discoveredRecipesCount >= 1;
+    const hasEquippedCrafted = state.equippedIds.some((id) => id !== null && !ELEMENTS[id].isBase);
+    const hasRunManualBench = state.benchHistory.length > 1;
+    if (!hasCraftedRecipe) return 1;
+    if (!hasEquippedCrafted) return 2;
+    if (!hasRunManualBench) return 3;
+    return 0;
+  }, [discoveredRecipesCount, state.equippedIds, state.benchHistory.length]);
+
   // Derived Bob mood
   const hasActiveLimit = state.crisis.limitActive && !stats.immunities.noFiveHrLimit;
   const hasActivePoison = state.crisis.poisonActive && !stats.immunities.blockPoison;
-  const mood: BobMood =
-    hasActiveLimit || hasActivePoison || stats.kldDegraded
-      ? 'panicking'
-      : Date.now() < hypedUntil
-      ? 'hyped'
-      : 'chill';
+  const hasCrisis = hasActiveLimit || hasActivePoison || stats.kldDegraded;
+  const mood: BobMood = hasCrisis
+    ? 'panicking'
+    : Date.now() < hypedUntil
+    ? 'hyped'
+    : 'chill';
 
   // Autosave gently every 2.5s and on page hide
   const latestStateRef = useRef(state);
@@ -186,13 +235,13 @@ export default function App() {
     };
   }, []);
 
-  // Main cozy 100ms tick loop (respects Pause cleanly!)
+  // Main cozy 250ms (4Hz) tick loop (respects Pause cleanly!)
   useEffect(() => {
     const interval = window.setInterval(() => {
       setState((prev) => {
         if (prev.paused) return prev;
         const s = statsRef.current;
-        const dt = 0.1;
+        const dt = 0.25;
 
         const nextTokens = prev.tokens + s.tokensPerSec * dt;
         const nextTotalTokens = prev.totalTokensEarned + s.tokensPerSec * dt;
@@ -238,21 +287,9 @@ export default function App() {
           crisis: crisisChanged ? nextCrisis : prev.crisis,
         };
       });
-    }, 100);
+    }, 250);
 
     return () => window.clearInterval(interval);
-  }, []);
-
-  // Keyboard shortcut: Escape closes modals
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setRecipeBookOpen(false);
-        setShowVictory(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   // Trigger cozy hype flash
@@ -288,21 +325,21 @@ export default function App() {
 
       if (triggered === 'limit') {
         synth.playCrisis();
-        pushChat('Alert: Hit the 5-Hour Cloud Limit! Click "Switch to Local".', false, true);
+        pushChat('Alert: Hit the 5-Hour Cloud Limit! Press [S] Switch to Local.', false, true);
         pushChat('Not the 5-hour limit live on stream!!', false);
         setTipBanner({
           kind: 'crisis',
           title: '5-Hour Limit Hit',
-          body: 'Cloud throttled Tokens/s by 70%. Click Switch to Local in chat—or craft Pocket Model for permanent immunity.',
+          body: 'Cloud throttled Tokens/s by 70%. Press [S] in chat—or craft Pocket Model for permanent immunity.',
         });
       } else if (triggered === 'poison') {
         synth.playCrisis();
-        pushChat('Alert: KV Cache Poisoning detected! Click "Flush KV Cache".', false, true);
+        pushChat('Alert: KV Cache Poisoning detected! Press [F] Flush KV Cache.', false, true);
         pushChat('bro who pasted binary soup into the context window', false);
         setTipBanner({
           kind: 'crisis',
           title: 'KV Cache Poisoned',
-          body: 'KLD is drifting down. Click Flush KV Cache in chat—or equip Clean Context to block it forever.',
+          body: 'KLD is drifting down. Press [F] to flush—or equip Clean Context to block it forever.',
         });
       }
 
@@ -319,6 +356,10 @@ export default function App() {
     const p = pickRandom(STREAM_PROMPTS);
     const gibberish = curStats.kldDegraded;
     const output = gibberish ? pickRandom(GIBBERISH_OUTPUTS) : p.good;
+
+    setPromptBurst({ id: Date.now() + Math.random(), amount: earned });
+    if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
+    burstTimerRef.current = window.setTimeout(() => setPromptBurst(null), 780);
 
     setPromptLog((prev) => [
       ...prev.slice(-12),
@@ -434,6 +475,7 @@ export default function App() {
   // Workbench interactions
   const handlePlaceInSlot = useCallback((slot: 'A' | 'B', id: ElementId) => {
     synth.playPlace();
+    setInspectedId(id);
     if (slot === 'A') setSlotA(id);
     else setSlotB(id);
   }, []);
@@ -446,6 +488,7 @@ export default function App() {
   const handleSmartPlace = useCallback(
     (id: ElementId) => {
       synth.playPlace();
+      setInspectedId(id);
       if (!slotA) setSlotA(id);
       else if (!slotB) setSlotB(id);
       else setSlotB(id);
@@ -481,6 +524,7 @@ export default function App() {
     }
 
     const el = ELEMENTS[result];
+    setInspectedId(result);
     if (state.discoveredIds.includes(result)) {
       synth.playCombineKnown();
       triggerCombineAnim('pop');
@@ -518,7 +562,7 @@ export default function App() {
 
     setTipBanner({
       kind: 'discovery',
-      title: `Discovered: ${el.name} (Tier ${el.tier})`,
+      title: `Discovered: ${el.name} (T${el.tier})`,
       body: el.tip,
       elementId: result,
     });
@@ -551,6 +595,7 @@ export default function App() {
   const handleQuickEquip = useCallback(
     (id: ElementId) => {
       synth.playEquip();
+      setInspectedId(id);
       setState((prev) => {
         const next = [...prev.equippedIds];
         const openIdx = next.findIndex((x) => x === null);
@@ -584,6 +629,7 @@ export default function App() {
       payload: { source: 'tray' | 'rig'; elementId: ElementId; fromSlot?: number }
     ) => {
       synth.playEquip();
+      setInspectedId(payload.elementId);
       setState((prev) => {
         const next = [...prev.equippedIds];
         if (payload.source === 'rig' && typeof payload.fromSlot === 'number') {
@@ -674,12 +720,13 @@ export default function App() {
     setSlotA(null);
     setSlotB(null);
     setPromptLog([]);
+    setInspectedId('base_weights');
     setShowVictory(false);
     setRecipeBookOpen(false);
     setTipBanner({
       kind: 'onboarding',
       title: "Bob's Stream Tip",
-      body: 'Chat, drag Base Weights + Quant into the workbench to get started!',
+      body: 'Click Base Weights + Quant into the workbench, then hit Combine!',
     });
     setMessages([
       {
@@ -687,39 +734,203 @@ export default function App() {
         author: 'System',
         platform: 'system',
         color: '#22D3EE',
-        text: 'Fresh stream started. Zero hype, clean weights.',
+        text: 'Fresh tmux session started. Zero hype, clean weights.',
       },
       {
         id: ++nextMsgId.current,
         author: '@UnbiasedBob',
         platform: 'youtube',
         color: '#FACC15',
-        text: 'Chat, drag Base Weights + Quant into the workbench to get started!',
+        text: 'Chat, click Base Weights + Quant into the Fusion Chamber to kick things off!',
         isBob: true,
       },
     ]);
   }, []);
 
+  // Jump helper (desktop focuses pane, mobile also scrolls cleanly)
+  const handleSelectPane = useCallback((pane: 0 | 1 | 2) => {
+    setActivePane(pane);
+    if (window.innerWidth < 1024) {
+      document.getElementById(`pane-${pane}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  // Global keyboard-first TUI controls
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+      ) {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (offlineSummary) {
+          setOfflineSummary(null);
+        } else if (showVictory) {
+          setShowVictory(false);
+        } else if (recipeBookOpen) {
+          setRecipeBookOpen(false);
+        } else {
+          setSlotA(null);
+          setSlotB(null);
+        }
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+
+      if (key === 'r' && !showVictory && !offlineSummary) {
+        e.preventDefault();
+        setRecipeBookOpen((prev) => !prev);
+        return;
+      }
+
+      if (key === 'm') {
+        setState((p) => ({ ...p, muted: !p.muted }));
+        return;
+      }
+
+      if (key === 'h') {
+        setState((p) => ({ ...p, hintsEnabled: !p.hintsEnabled }));
+        return;
+      }
+
+      if (e.code === 'Space' && !showVictory && !offlineSummary) {
+        e.preventDefault();
+        setState((p) => ({ ...p, paused: !p.paused }));
+        return;
+      }
+
+      // Gameplay hotkeys only fire when no popup modal is open
+      if (recipeBookOpen || showVictory || offlineSummary) return;
+
+      if (key === 'p') {
+        handleRunPrompt();
+        setActivePane(0);
+      } else if (key === 'b') {
+        handleRunBench();
+        setActivePane(0);
+      } else if (key === 'c') {
+        handleCombine();
+        setActivePane(1);
+      } else if (e.key === 'Enter') {
+        if (!(document.activeElement instanceof HTMLButtonElement) && slotA && slotB) {
+          e.preventDefault();
+          handleCombine();
+        }
+      } else if (key === 's' && hasActiveLimit) {
+        handleSwitchToLocal();
+        setActivePane(2);
+      } else if (key === 'f' && hasActivePoison) {
+        handleFlushCache();
+        setActivePane(2);
+      } else if (key === '1') {
+        handleSelectPane(0);
+      } else if (key === '2') {
+        handleSelectPane(1);
+      } else if (key === '3') {
+        handleSelectPane(2);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    offlineSummary,
+    showVictory,
+    recipeBookOpen,
+    slotA,
+    slotB,
+    hasActiveLimit,
+    hasActivePoison,
+    handleRunPrompt,
+    handleRunBench,
+    handleCombine,
+    handleSwitchToLocal,
+    handleFlushCache,
+    handleSelectPane,
+  ]);
+
+  // Stabilized callbacks so React.memo children skip unnecessary re-renders on ticks
+  const handleOpenRecipeBook = useCallback(() => setRecipeBookOpen(true), []);
+  const handleCloseRecipeBook = useCallback(() => setRecipeBookOpen(false), []);
+  const handleToggleHints = useCallback(
+    () => setState((p) => ({ ...p, hintsEnabled: !p.hintsEnabled })),
+    []
+  );
+  const handleTogglePause = useCallback(
+    () => setState((p) => ({ ...p, paused: !p.paused })),
+    []
+  );
+  const handleToggleMute = useCallback(
+    () => setState((p) => ({ ...p, muted: !p.muted })),
+    []
+  );
+  const handleFocusPane0 = useCallback(() => setActivePane(0), []);
+  const handleFocusPane1 = useCallback(() => setActivePane(1), []);
+  const handleFocusPane2 = useCallback(() => setActivePane(2), []);
+  const handleContinueVictory = useCallback(() => setShowVictory(false), []);
+  const handleDismissOffline = useCallback(() => setOfflineSummary(null), []);
+
+  const wholeTokens = Math.floor(state.tokens);
+  const wholeViews = Math.floor(state.views);
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#080914] text-slate-100">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#060914] text-slate-100 relative">
+      {crtEnabled && <div className="crt-screen-overlay" aria-hidden="true" />}
+
       <TopBar
         discoveredRecipes={discoveredRecipesCount}
         bestBenchScore={bestBenchOverall}
         hintsEnabled={state.hintsEnabled}
+        crtEnabled={crtEnabled}
         paused={state.paused}
         muted={state.muted}
-        onOpenRecipeBook={() => setRecipeBookOpen(true)}
-        onToggleHints={() => setState((p) => ({ ...p, hintsEnabled: !p.hintsEnabled }))}
-        onTogglePause={() => setState((p) => ({ ...p, paused: !p.paused }))}
-        onToggleMute={() => setState((p) => ({ ...p, muted: !p.muted }))}
+        onOpenRecipeBook={handleOpenRecipeBook}
+        onToggleHints={handleToggleHints}
+        onToggleCrt={handleToggleCrt}
+        onTogglePause={handleTogglePause}
+        onToggleMute={handleToggleMute}
         onReset={handleReset}
       />
 
-      {/* Authentic 3-Column Streamer Grid */}
-      <div className="flex-1 w-full max-w-[1600px] mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)_320px] gap-3 sm:gap-4 items-stretch">
+      {/* Mobile quick-jump window switcher */}
+      <nav
+        className="lg:hidden sticky top-10 z-20 flex items-center gap-1 px-2 py-1 bg-[#080B18] border-b border-[#2A3352] font-mono text-[11px]"
+        aria-label="Pane switcher"
+      >
+        {([
+          [0, '0:bench'],
+          [1, '1:lab'],
+          [2, hasCrisis ? '2:chat!' : '2:chat'],
+        ] as const).map(([pane, label]) => (
+          <button
+            key={pane}
+            onClick={() => handleSelectPane(pane)}
+            className={`flex-1 py-1 border cursor-pointer whitespace-nowrap ${
+              pane === 2 && hasCrisis
+                ? 'bg-[#F87171]/20 border-[#F87171] text-[#F87171] font-bold'
+                : activePane === pane
+                ? 'bg-[#22D3EE] border-[#22D3EE] text-[#050712] font-bold'
+                : 'bg-[#10162B] border-[#2A3352] text-slate-300'
+            }`}
+          >
+            [{label}]
+          </button>
+        ))}
+      </nav>
+
+      {/* Single-Viewport 3-Pane tmux Workspace Shell */}
+      <div className="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-[350px_minmax(0,1fr)_320px] gap-2.5 lg:gap-2 p-2.5 pt-4 lg:p-2 lg:pt-3.5 items-stretch">
         <StreamRigColumn
-          tokens={state.tokens}
-          views={state.views}
+          isActivePane={activePane === 0}
+          onboardingStep={onboardingStep}
+          tokens={wholeTokens}
+          views={wholeViews}
           discoveredRecipes={discoveredRecipesCount}
           vramTierIndex={state.vramTierIndex}
           equippedIds={state.equippedIds}
@@ -727,6 +938,9 @@ export default function App() {
           benchHistory={state.benchHistory}
           promptLog={promptLog}
           limitActive={state.crisis.limitActive}
+          promptBurst={promptBurst}
+          onFocusPane={handleFocusPane0}
+          onInspectElement={setInspectedId}
           onRunPrompt={handleRunPrompt}
           onRunBench={handleRunBench}
           onUpgradeVram={handleUpgradeVram}
@@ -736,6 +950,8 @@ export default function App() {
         />
 
         <WorkbenchColumn
+          isActivePane={activePane === 1}
+          onboardingStep={onboardingStep}
           discoveredIds={state.discoveredIds}
           equippedIds={state.equippedIds}
           triedMissPairs={state.triedMissPairs}
@@ -745,6 +961,9 @@ export default function App() {
           tipBanner={tipBanner}
           combineAnim={combineAnim}
           justDiscoveredId={justDiscoveredId}
+          inspectedId={inspectedId}
+          onFocusPane={handleFocusPane1}
+          onInspectElement={setInspectedId}
           onPlaceInSlot={handlePlaceInSlot}
           onClearSlot={handleClearSlot}
           onSmartPlace={handleSmartPlace}
@@ -753,34 +972,55 @@ export default function App() {
         />
 
         <ChatCamColumn
+          isActivePane={activePane === 2}
           mood={mood}
-          views={state.views}
+          views={wholeViews}
           stats={stats}
           crisis={state.crisis}
           messages={messages}
+          onFocusPane={handleFocusPane2}
           onSwitchToLocal={handleSwitchToLocal}
           onFlushCache={handleFlushCache}
         />
       </div>
 
+      {/* Classic Bottom tmux Status Bar */}
+      <TmuxStatusBar
+        activePane={activePane}
+        discoveredRecipes={discoveredRecipesCount}
+        usedVram={stats.usedVram}
+        maxVram={stats.maxVram}
+        isOffloaded={stats.isOffloaded}
+        kld={stats.kld}
+        paused={state.paused}
+        muted={state.muted}
+        crtEnabled={crtEnabled}
+        hasCrisis={hasCrisis}
+        onSelectPane={handleSelectPane}
+        onOpenRecipeBook={handleOpenRecipeBook}
+        onTogglePause={handleTogglePause}
+        onToggleMute={handleToggleMute}
+        onToggleCrt={handleToggleCrt}
+      />
+
       {recipeBookOpen && (
         <RecipeBookModal
           discoveredIds={state.discoveredIds}
           revealedClues={state.revealedClues}
-          views={state.views}
+          views={wholeViews}
           onRevealClue={handleRevealClue}
-          onClose={() => setRecipeBookOpen(false)}
+          onClose={handleCloseRecipeBook}
         />
       )}
 
       {showVictory && (
         <VictoryModal
           totalTokensEarned={state.totalTokensEarned}
-          views={state.views}
+          views={wholeViews}
           totalPromptsRun={state.totalPromptsRun}
           crisesCleared={state.crisesCleared}
           bestByBracket={state.bestByBracket}
-          onContinue={() => setShowVictory(false)}
+          onContinue={handleContinueVictory}
           onNewStream={handleReset}
         />
       )}
@@ -790,7 +1030,7 @@ export default function App() {
           seconds={offlineSummary.seconds}
           tokensEarned={offlineSummary.tokens}
           viewsEarned={offlineSummary.views}
-          onDismiss={() => setOfflineSummary(null)}
+          onDismiss={handleDismissOffline}
         />
       )}
     </div>
